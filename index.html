@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Happy Birthday Envelope Reveal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    .container {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      background: transparent;
+      transition: opacity 0.8s;
+    }
+    .envelope {
+      position: relative;
+      width: 260px;
+      height: 180px;
+      cursor: pointer;
+      z-index: 2;
+      transition: box-shadow 0.3s;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .envelope.hide {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s;
+    }
+    .flap {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 90px;
+      background: #ffe6eb;
+      border-radius: 0 0 130px 130px / 0 0 90px 90px;
+      z-index: 2;
+      box-shadow: 0 6px 16px rgba(255,111,145,0.1);
+    }
+    .base {
+      position: absolute;
+      top: 45px; left: 0;
+      width: 100%; height: 135px;
+      background: white;
+      border-radius: 0 0 18px 18px;
+      box-shadow: 0 4px 15px rgba(255,111,145,0.13);
+      z-index: 1;
+      border: 2px solid #ffe6eb;
+    }
+    .stamp {
+      position: absolute;
+      right: 20px; top: 18px;
+      width: 38px; height: 38px;
+      background: #ff6f91;
+      border-radius: 8px;
+      display: flex;
+      align-items: center; justify-content: center;
+      font-family: 'Pacifico', cursive;
+      color: white;
+      font-size: 1.2em;
+      box-shadow: 0 2px 7px rgba(255,111,145,0.18);
+      z-index: 3;
+      border: 2px solid #fff;
+      transform: rotate(-12deg);
+      user-select: none;
+      pointer-events: none;
+    }
+    .message {
+      position: absolute;
+      left: 0; right: 0; top: 115px;
+      text-align: center;
+      font-size: 1.1em;
+      color: #666;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .tap-instruct {
+      position: absolute;
+      width: 100%;
+      top: 165px;
+      left: 0;
+      text-align: center;
+      color: #ff6f91;
+      font-size: 1.04em;
+      font-weight: 700;
+      font-family: 'Quicksand', sans-serif;
+      z-index: 5;
+      animation: bounce 1.5s infinite alternate;
+      pointer-events: none;
+    }
+    @keyframes bounce {
+      0% { transform: translateY(0);}
+      100% { transform: translateY(-10px);}
+    }
+    .landing {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.2s;
+      flex-direction: column;
+    }
+    .landing.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .birthday-card {
+      background: white;
+      border-radius: 1.2rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      padding: 2rem 1.5rem 1.5rem 1.5rem;
+      width: 340px;
+      max-width: 96vw;
+      text-align: center;
+      position: relative;
+      z-index: 10;
+      margin-top: 60px;
+      animation: float 2.5s ease-in-out infinite alternate;
+    }
+    @keyframes float {
+      0% { transform: translateY(0);}
+      100% { transform: translateY(-12px);}
+    }
+    .birthday-card h1 {
+      font-family: 'Pacifico', cursive;
+      color: #ff6f91;
+      font-size: 2.1rem;
+      margin-bottom: 0.7rem;
+      text-shadow: 0 2px 8px rgba(255,111,145,0.12);
+    }
+    .birthday-card p {
+      color: #555;
+      font-size: 1.14rem;
+      margin-bottom: 1.3rem;
+      line-height: 1.5;
+    }
+    .flying-butterfly {
+      position: fixed;
+      width: 44px; height: 44px;
+      pointer-events: none;
+      z-index: 100;
+      animation: fly-butterfly 2.8s linear forwards;
+      opacity: 0;
+    }
+    @keyframes fly-butterfly {
+      0% { opacity: 0; transform: scale(0.8) translateY(0) translateX(0); }
+      8% { opacity: 1; }
+      70% { transform: scale(1.07) translateY(-220px) translateX(70px) rotate(-10deg); opacity: 1; }
+      100% { transform: scale(1.01) translateY(-460px) translateX(160px) rotate(8deg); opacity: 0; }
+    }
+    @media (max-width: 500px) {
+      .birthday-card { width: 95vw; padding: 1.2rem 0.6rem; }
+      .envelope { width: 180px; height: 110px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="envelopeContainer">
+    <div class="envelope" id="envelope" tabindex="0" aria-label="Birthday Envelope">
+      <div class="flap"></div>
+      <div class="base"></div>
+      <div class="stamp">🎂</div>
+      <div class="message">A special delivery for you!</div>
+      <div class="tap-instruct" id="tap-instruct">Touch the envelope to open</div>
+    </div>
+  </div>
+
+  <div class="landing" id="landingPage">
+    <div class="birthday-card">
+      <h1>Happy Birthday!</h1>
+      <p>
+        On this beautiful day, I pray that Allah blesses you with endless joy, unwavering faith, and a heart full of peace. May Allah protect you from every harm, guide you with wisdom, and shower His countless blessings upon your life.
+You are not only my sister, but a true gift from Allah – kind, strong, and full of love. I pray your dreams come true and your days are filled with light, laughter, and barakah.
+
+Ameen. 💖🎂🌷
+
+
+      </p>
+    </div>
+  </div>
+
+  <!-- Local audio with loop enabled -->
+  <audio id="birthday-audio" src="./HAPPY Birthday Song Happy Birthday to You.mp3" loop></audio>
+
+  <script>
+    const envelope = document.getElementById('envelope');
+    const envelopeContainer = document.getElementById('envelopeContainer');
+    const landingPage = document.getElementById('landingPage');
+    let opened = false;
+
+    function openEnvelope() {
+      if (opened) return;
+      opened = true;
+      envelope.classList.add('hide');
+      setTimeout(() => {
+        envelopeContainer.style.display = "none";
+        landingPage.classList.add('show');
+        playBirthdaySong();
+        launchButterflies();
+      }, 800);
+    }
+
+    envelope.addEventListener('click', openEnvelope);
+    envelope.addEventListener('touchstart', openEnvelope, { passive: true });
+    envelope.addEventListener('keydown', function(e) {
+      if (e.key === "Enter" || e.key === " ") openEnvelope();
+    });
+
+    function playBirthdaySong() {
+      const audio = document.getElementById('birthday-audio');
+      audio.currentTime = 0;
+      audio.play().catch(err => console.log("Audio play blocked:", err));
+    }
+
+    document.body.addEventListener('click', () => {
+      const audio = document.getElementById('birthday-audio');
+      audio.play().catch(() => {});
+    }, { once: true });
+
+    function launchButterflies() {
+      for (let i = 0; i < 16; i++) {
+        setTimeout(() => createFlyingButterfly(), i * 280 + Math.random() * 120);
+      }
+    }
+
+    function createFlyingButterfly() {
+      const colors = ['#ffb4a2', '#f9a1bc', '#ffe6eb', '#ffecd2', '#ff6f91'];
+      const butterfly = document.createElement('div');
+      butterfly.className = 'flying-butterfly';
+      let startX = Math.random() * window.innerWidth * 0.7;
+      let startY = window.innerHeight * (0.6 + Math.random() * 0.3);
+      butterfly.style.left = `${startX}px`;
+      butterfly.style.top = `${startY}px`;
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      butterfly.innerHTML = `
+        <svg viewBox="0 0 44 44">
+          <ellipse cx="22" cy="22" rx="10" ry="18" fill="${color}" opacity="0.85"/>
+          <ellipse cx="12" cy="16" rx="8" ry="11" fill="#ffe6eb"/>
+          <ellipse cx="32" cy="16" rx="8" ry="11" fill="#ffe6eb"/>
+          <circle cx="22" cy="28" r="6" fill="#ff6f91"/>
+          <rect x="20" y="24" width="4" height="10" fill="#6d4c41" rx="2"/>
+        </svg>
+      `;
+      document.body.appendChild(butterfly);
+      setTimeout(() => butterfly.style.opacity = 1, 10);
+      setTimeout(() => butterfly.remove(), 2800);
+    }
+  </script>
+</body>
+</html>
